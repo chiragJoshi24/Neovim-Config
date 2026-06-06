@@ -40,6 +40,17 @@ M.base46 = {
 		fg = "#ff9e64",
 		bold = true,
 		},
+
+		-- WhichKey (help pane)
+		WhichKey = { fg = "#7dcfff" },
+		WhichKeyGroup = { fg = "#98c379" },
+		WhichKeyDesc = { fg = "#c8d3e0" },
+		WhichKeyValue = { fg = "#8b949e" },
+	},
+
+	hl_add = {
+		WhichKeyNormal = { bg = "#141b28" },
+		WhichKeyBorder = { fg = "#3d5a80", bg = "#141b28" },
 	},
 }
 
