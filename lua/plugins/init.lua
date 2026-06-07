@@ -19,6 +19,8 @@ return {
         side = "right",
         width = 45,
       },
+      sync_root_with_cwd = true,
+      respect_buf_cwd = true,
     },
   },
 
