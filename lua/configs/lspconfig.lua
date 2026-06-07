@@ -3,8 +3,6 @@ require("nvchad.configs.lspconfig").defaults()
 local servers = { "html", "cssls", "pyright" }
 vim.lsp.enable(servers)
 
--- read :h vim.lsp.config for changing options of lsp servers
-
 -- Point pyright to your conda environment
 local conda_prefix = os.getenv("CONDA_PREFIX") or (os.getenv("HOME") .. "/miniconda3/envs/your_env_name")
 
@@ -13,10 +11,7 @@ vim.lsp.config("pyright", {
     python = {
       pythonPath = conda_prefix .. "/bin/python",
     },
-    pyright = {
-      disableOrganizeImports = false,
-    },
-    basePython = {},
+
   },
 })
 vim.diagnostic.config({

@@ -15,33 +15,22 @@ M.base46 = {
 		NvimTreeNormalNC = { bg = "#0b111b" },
 		NvimTreeWinSeparator = { fg = "#0b111b", bg = "#0b111b" },
 		NvimTreeCursorLine = { bg = "#151d2b" },
+
 		TelescopeNormal = { bg = "#111827" },
-		TelescopeBorder = { fg = "#61afef", bg = "#111827" },
-
-		TelescopePromptNormal = { bg = "#1a2332" },
-		TelescopePromptBorder = { fg = "#61afef", bg = "#1a2332" },
-		TelescopePromptPrefix = { fg = "#7dcfff", bg = "#1a2332" },
-		TelescopePromptTitle = { fg = "#0a0e14", bg = "#7dcfff", bold = true },
-
+		TelescopeBorder = { fg = "#3d5a80", bg = "#111827" },
+		TelescopePromptNormal = { bg = "#111827" },
+		TelescopePromptBorder = { fg = "#3d5a80", bg = "#111827" },
+		TelescopePromptPrefix = { fg = "#7dcfff" },
+		TelescopePromptTitle = { fg = "#111827", bg = "#7dcfff", bold = true },
 		TelescopeResultsNormal = { bg = "#111827", fg = "#c8d3e0" },
-		TelescopeResultsBorder = { fg = "#61afef", bg = "#111827" },
-		TelescopeResultsTitle = { fg = "#0a0e14", bg = "#98c379", bold = true },
+		TelescopeResultsBorder = { fg = "#3d5a80", bg = "#111827" },
+		TelescopeResultsTitle = { fg = "#111827", bg = "#98c379", bold = true },
+		TelescopePreviewNormal = { bg = "#111827" },
+		TelescopePreviewBorder = { fg = "#3d5a80", bg = "#111827" },
+		TelescopePreviewTitle = { fg = "#111827", bg = "#e5c07b", bold = true },
+		TelescopeSelection = { bg = "#1c2a3a", fg = "#ffffff" },
+		TelescopeMatching = { fg = "#ff9e64", bold = true },
 
-		TelescopePreviewNormal = { bg = "#0b1220" },
-		TelescopePreviewBorder = { fg = "#61afef", bg = "#0b1220" },
-		TelescopePreviewTitle = { fg = "#0a0e14", bg = "#e5c07b", bold = true },
-
-		TelescopeSelection = {
-		bg = "#22304a",
-		fg = "#ffffff",
-		bold = true,
-		},
-		TelescopeMatching = {
-		fg = "#ff9e64",
-		bold = true,
-		},
-
-		-- WhichKey (help pane)
 		WhichKey = { fg = "#7dcfff" },
 		WhichKeyGroup = { fg = "#98c379" },
 		WhichKeyDesc = { fg = "#c8d3e0" },
