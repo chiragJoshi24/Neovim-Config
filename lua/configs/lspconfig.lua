@@ -1,5 +1,11 @@
 require("nvchad.configs.lspconfig").defaults()
 
+-- nvim offers this for its own completion, but nvim-cmp ignores it. pyright then leaves out what it
+-- needs to look up an item's documentation, so the popup stays empty.
+vim.lsp.config("*", {
+  capabilities = { textDocument = { completion = { completionList = { applyKindSupport = false } } } },
+})
+
 local function project_venv(root_dir)
   local python = root_dir
     and vim.fs.find({ ".venv/bin/python", "venv/bin/python" }, { path = root_dir, upward = true })[1]
@@ -110,6 +116,34 @@ local function goto_python_definition()
   from[1] = vim.api.nvim_get_current_buf()
   local tagname = vim.fn.expand("<cword>")
 
+  local function jump(title, item)
+    -- on_list replaces nvim's own jump, which is what normally makes <C-t> go back.
+    vim.fn.settagstack(win, { items = { { tagname = tagname, from = from } } }, "t")
+    vim.fn.setqflist({}, " ", { title = title, items = { item } })
+    vim.cmd.cfirst()
+    vim.cmd("normal! zz")
+  end
+
+  local function show_callsites(list)
+    if #list.items == 1 then
+      jump(list.title, list.items[1])
+      return
+    end
+    vim.fn.setqflist({}, " ", { title = list.title, items = list.items })
+    require("telescope.builtin").quickfix({
+      prompt_title = "Callsites",
+      push_tagstack_on_edit = true,
+      attach_mappings = function()
+        require("telescope.actions").select_default:enhance({
+          post = function()
+            vim.cmd("normal! zz")
+          end,
+        })
+        return true
+      end,
+    })
+  end
+
   vim.lsp.buf.definition({
     on_list = function(list)
       local target = list.items[#list.items]
@@ -119,7 +153,7 @@ local function goto_python_definition()
           and from[3] < item.end_col
           and vim.fn.bufnr(item.filename) == from[1]
         if on_definition then
-          require("telescope.builtin").lsp_references { include_declaration = false }
+          vim.lsp.buf.references({ includeDeclaration = false }, { on_list = show_callsites })
           return
         end
 
@@ -127,11 +161,7 @@ local function goto_python_definition()
           target = item
         end
       end
-
-      -- on_list replaces nvim's own jump, which is what normally makes <C-t> go back.
-      vim.fn.settagstack(win, { items = { { tagname = tagname, from = from } } }, "t")
-      vim.fn.setqflist({}, " ", { title = list.title, items = { target } })
-      vim.cmd.cfirst()
+      jump(list.title, target)
     end,
   })
 end

@@ -85,6 +85,13 @@ return {
   {
     "hrsh7th/nvim-cmp",
     opts = function(_, opts)
+      -- nvim-cmp still draws its documentation popup with this function, which nvim 0.14 removes. This
+      -- is the replacement nvim's deprecation notes give. It can go once nvim-cmp stops calling it.
+      vim.lsp.util.stylize_markdown = function(bufnr, contents)
+        vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, contents)
+        vim.treesitter.start(bufnr, "markdown")
+      end
+
       for _, source in ipairs(opts.sources) do
         if source.name == "nvim_lsp" then
           -- ty is only there for auto-imports (see configs/lspconfig.lua). Those are its items
