@@ -1,7 +1,6 @@
 return {
   {
     "stevearc/conform.nvim",
-    -- event = 'BufWritePre', -- uncomment for format on save
     opts = require "configs.conform",
   },
 
@@ -14,6 +13,9 @@ return {
 
   {
     "nvim-tree/nvim-tree.lua",
+    -- NvChad only loads it on its keymaps, too late to take over "nvim ." from nvim's own plain
+    -- directory listing.
+    lazy = false,
     opts = {
       view = {
         side = "right",
@@ -21,6 +23,8 @@ return {
       },
       sync_root_with_cwd = true,
       respect_buf_cwd = true,
+      -- The VS Code icon theme has no folder arrows.
+      renderer = { icons = { show = { folder_arrow = false } } },
     },
   },
 
@@ -76,5 +80,31 @@ return {
         border = "rounded",
       },
     },
+  },
+
+  {
+    "hrsh7th/nvim-cmp",
+    opts = function(_, opts)
+      for _, source in ipairs(opts.sources) do
+        if source.name == "nvim_lsp" then
+          -- ty is only there for auto-imports (see configs/lspconfig.lua). Those are its items
+          -- that carry an import edit; the rest would duplicate pyright's.
+          source.entry_filter = function(entry)
+            return entry.source.source.client.name ~= "ty" or entry.completion_item.additionalTextEdits ~= nil
+          end
+        end
+      end
+    end,
+  },
+
+  {
+    "HiPhish/rainbow-delimiters.nvim",
+    event = "User FilePost",
+    init = function()
+      vim.g.rainbow_delimiters = {
+        whitelist = { "python" },
+        highlight = { "PythonBracket1", "PythonBracket2", "PythonBracket3" },
+      }
+    end,
   },
 }
