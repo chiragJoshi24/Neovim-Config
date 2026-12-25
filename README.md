@@ -104,6 +104,8 @@ Three language servers split the work, so that slow jobs never hold up the ones 
 
 `gd` on a Django setting (`settings.NAME`) goes to where your project assigns it, or lists the places when there are several, such as one per environment. It searches the package that `DJANGO_SETTINGS_MODULE` names, in the environment or in `manage.py`, so it also works with django-split-settings. These names are colored as constants.
 
+`gd` also follows an import path in a string, such as `'users.backends.EmailAuthentication'` in `AUTHENTICATION_BACKENDS` or `'users.urls'` in `include()`. On the last part it goes to the class or function, on an earlier part to that module. Django's names for models work too: `'users.User'`, `'auth.Group'` from an installed package (found through `INSTALLED_APPS` and the `label` in the package's `apps.py`), and `'User'` inside the same app. A file path, such as `'components/common.py'`, opens that file if it exists next to the current one or in the project root.
+
 As in VS Code, a name in color is one `gd` can follow, and a plain white one isn't. Keyword arguments are the exception: they are always colored.
 
 All three look for `.venv` or `venv` in the project root, then in each parent folder. If there is none, they use the `python` on your `PATH`. After creating a new one, restart Neovim.

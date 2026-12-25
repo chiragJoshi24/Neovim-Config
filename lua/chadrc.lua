@@ -64,40 +64,53 @@ M.base46 = {
 		TbBufOn = { fg = "white", bg = "one_bg3", bold = true },
 		TbBufOnClose = { bg = "one_bg3" },
 		TbBufOnModified = { bg = "one_bg3" },
+
+		St_file = { bold = true },
+		St_cwd_icon = { bold = true },
 	},
 	hl_add = vim.tbl_extend("error", {
-		-- The folders in the bottom bar, dimmer than the file's name.
-		St_file_folder = { fg = "grey_fg2", bg = "lightbg" },
+		-- The folders in the bottom bar, blue like the file tree's.
+		St_file_folder = { fg = "blue", bg = "lightbg" },
+		-- The slanted edges of the pink block around the project's name.
+		St_project_start = { fg = "lightbg", bg = "red" },
+		St_project_end = { fg = "red", bg = "lightbg" },
+		-- The slanted edges of the green block around the line number.
+		St_line_start = { fg = "lightbg", bg = "green" },
+		St_line_end = { fg = "green" },
 	}, require "configs.python_colors"),
 }
 
--- The project, the file's path in it and the line as one piece: "astroweb/users/apis.py:120". NvChad
+-- The project, the file's path in it and the line as one piece: "astroweb users/apis.py 120". NvChad
 -- shows them as three, at both ends of the bar.
 local function location()
 	local utils = require "nvchad.stl.utils"
 	local buf = utils.stbufnr()
-	local folder = vim.fs.basename(vim.uv.cwd())
-	local icon, name, line = "󰉋", "", ""
+	local edge = utils.separators.default.right
+	-- A % in a name would be read as an instruction.
+	local function escape(name)
+		return (name:gsub("%%", "%%%%"))
+	end
+	local project = "%#St_project_start#" .. edge .. "%#St_cwd_icon# 󰉋 " .. escape(vim.fs.basename(vim.uv.cwd())) .. " "
 
 	-- The file tree, terminals and the like have no path worth showing.
-	if vim.bo[buf].buftype == "" then
-		icon = utils.file()[1]
-		line = "%#St_pos_text#:%l"
-		local path = vim.api.nvim_buf_get_name(buf)
-		local in_project = vim.fs.relpath(vim.uv.cwd(), path)
-		name = path == "" and "untitled" or vim.fs.basename(path)
-		if path ~= "" then
-			folder = in_project and vim.fs.joinpath(folder, vim.fs.dirname(in_project))
-				or vim.fn.fnamemodify(path, ":~:h")
-			folder = folder:gsub("/%.$", "")
-		end
-		folder = vim.o.columns > 100 and folder .. "/" or ""
+	if vim.bo[buf].buftype ~= "" then
+		return project .. "%#St_cwd_sep#" .. edge
 	end
 
-	-- A % in a name would be read as an instruction.
-	folder, name = folder:gsub("%%", "%%%%"), name:gsub("%%", "%%%%")
-	return "%#St_file# " .. icon .. " %#St_file_folder#" .. folder .. "%#St_file#" .. name .. line
-		.. "%#St_file# %#St_file_sep#" .. utils.separators.default.right
+	local path = vim.api.nvim_buf_get_name(buf)
+	local in_project = vim.fs.relpath(vim.uv.cwd(), path)
+	local name = path == "" and "untitled" or vim.fs.basename(path)
+	local wide = vim.o.columns > 100
+	local folder = ""
+	if wide and path ~= "" then
+		folder = in_project and vim.fs.dirname(in_project) or vim.fn.fnamemodify(path, ":~:h")
+		folder = folder == "." and "" or folder .. "/"
+	end
+
+	return (wide and (in_project or path == "") and project .. "%#St_project_end#" .. edge or "")
+		.. "%#St_file# " .. utils.file()[1] .. " %#St_file_folder#" .. escape(folder)
+		.. "%#St_file#" .. escape(name) .. " %#St_line_start#" .. edge
+		.. "%#St_pos_icon# %l %#St_line_end#" .. edge
 end
 
 M.ui = {

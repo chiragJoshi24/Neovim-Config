@@ -167,6 +167,24 @@ vim.diagnostic.config({
   update_in_insert = false,
 })
 
+-- The project's settings module, or every file in it if it is a package.
+local function django_settings_files()
+  local root = vim.fs.root(0, "manage.py")
+  local module = root
+    and (
+      vim.env.DJANGO_SETTINGS_MODULE
+      or vim.fn.readblob(root .. "/manage.py"):match("DJANGO_SETTINGS_MODULE['\"]%s*,%s*['\"]([%w_.]+)")
+    )
+  if not module then
+    return {}
+  end
+  local path = vim.fs.joinpath(root, (module:gsub("%.", "/")))
+  local files = vim.fn.isdirectory(path) == 1 and vim.fn.globpath(path, "**/*.py", true, true) or { path .. ".py" }
+  return vim.tbl_filter(function(file)
+    return vim.fn.filereadable(file) == 1
+  end, files)
+end
+
 -- Where the Django setting under the cursor is assigned, or nothing if it isn't on "settings.NAME".
 -- Django loads the settings module by name at runtime, and django-split-settings then joins more
 -- files into it, so to a language server settings.NAME could be anything. This looks for the
@@ -174,26 +192,17 @@ vim.diagnostic.config({
 local function django_setting_definitions(name)
   local column = vim.api.nvim_win_get_cursor(0)[2]
   local before_name = vim.api.nvim_get_current_line():sub(1, column):match("^(.-)[%w_]*$")
-  local root = vim.fs.root(0, "manage.py")
-  if not root or not name:match("^%u[%u%d_]*$") or not before_name:match("%f[%w_]settings%.$") then
+  if not name:match("^%u[%u%d_]*$") or not before_name:match("%f[%w_]settings%.$") then
     return {}
   end
-
-  local module = vim.env.DJANGO_SETTINGS_MODULE
-    or vim.fn.readblob(root .. "/manage.py"):match("DJANGO_SETTINGS_MODULE['\"]%s*,%s*['\"]([%w_.]+)")
-  if not module then
-    return {}
-  end
-  local path = vim.fs.joinpath(root, (module:gsub("%.", "/")))
-  local files = vim.fn.isdirectory(path) == 1 and vim.fn.globpath(path, "**/*.py", true, true) or { path .. ".py" }
 
   local assignments = vim.treesitter.query.parse("python", [[
     (assignment left: [(identifier) @name (pattern_list (identifier) @name)])
     (augmented_assignment left: (identifier) @name)
   ]])
   local items = {}
-  for _, file in ipairs(files) do
-    local source = vim.fn.filereadable(file) == 1 and vim.fn.readblob(file) or ""
+  for _, file in ipairs(django_settings_files()) do
+    local source = vim.fn.readblob(file)
     if source:find(name, 1, true) then
       local tree = vim.treesitter.get_string_parser(source, "python"):parse()[1]
       for _, node in assignments:iter_captures(tree:root(), source) do
@@ -206,6 +215,108 @@ local function django_setting_definitions(name)
     end
   end
   return items
+end
+
+-- The string under the cursor if it could be a path, and the cursor's column in it, which is nil on
+-- a quote.
+local function path_string_under_cursor()
+  local column = vim.api.nvim_win_get_cursor(0)[2] + 1
+  for first, text, after in vim.api.nvim_get_current_line():gmatch("['\"]()([%w_./-]+)()['\"]") do
+    if column >= first - 1 and column <= after then
+      return text, column >= first and column < after and column - first + 1 or nil
+    end
+  end
+end
+
+-- The file a string such as 'components/common.py' names. django-split-settings looks next to the
+-- file it is written in, most other code starts from the project's root.
+local function file_in_string(text, root)
+  for _, folder in ipairs({ vim.fs.dirname(vim.api.nvim_buf_get_name(0)), root }) do
+    local file = vim.fs.normalize(vim.fs.joinpath(folder, text))
+    if vim.fn.filereadable(file) == 1 then
+      return file
+    end
+  end
+end
+
+-- The packages in INSTALLED_APPS that Django calls by this app name. That is the last part of the
+-- package, auth for django.contrib.auth, unless its apps.py sets another label, as wagtail does with
+-- wagtailcore. Django itself would know, but asking it means running the project's settings.
+local function django_packages(app, root)
+  local venv = project_venv(root)
+  local folders = venv and vim.fn.glob(venv .. "/lib/python*/site-packages", true, true) or {}
+  table.insert(folders, root)
+
+  local packages, seen = {}, {}
+  for _, file in ipairs(django_settings_files()) do
+    -- Not only the strings in INSTALLED_APPS, which can be put together from several lists. Others
+    -- rarely name a package, and one without that model is skipped later.
+    for package in vim.fn.readblob(file):gmatch("['\"]([%a_][%w_.]*)['\"]") do
+      package = package:gsub("%.apps%.%w+$", "")
+      if not seen[package] then
+        seen[package] = true
+        local found = vim.endswith("." .. package, "." .. app)
+        for _, folder in ipairs(folders) do
+          local config = vim.fs.joinpath(folder, (package:gsub("%.", "/")), "apps.py")
+          found = found
+            or vim.fn.filereadable(config) == 1
+              and vim.fn.readblob(config):find("%f[%w_]label%s*=%s*['\"]" .. app .. "['\"]") ~= nil
+        end
+        if found then
+          table.insert(packages, package)
+        end
+      end
+    end
+  end
+  return packages
+end
+
+-- What a string could mean as an import path, most likely first:
+--   'users.backends.EmailAuthentication'   itself, cut off after the part the cursor is on
+--   'users.User'                           users.models.User, how Django names another app's model
+--   'auth.Group'                           django.contrib.auth.models.Group, see django_packages()
+--   'Astrologer'                           the same for a model of the app this file is in
+local function import_paths_in_string(text, column, root)
+  if text:match("^%u[%w_]*$") then
+    local app = vim.fs.relpath(root, vim.fs.dirname(vim.api.nvim_buf_get_name(0)))
+    return app and { app:gsub("/", ".") .. ".models." .. text } or {}
+  end
+  if not text:match("^[%a_][%w_]*%.[%w_.]*[%w_]$") then
+    return {}
+  end
+  local dot = column and text:find(".", column, true)
+  if dot then
+    return { text:sub(1, dot - 1) }
+  end
+  local app, model = text:match("^([%w_]+)%.(%u[%w_]*)$")
+  if not app then
+    return { text }
+  end
+  local paths = { text, app .. ".models." .. model }
+  for _, package in ipairs(django_packages(app, root)) do
+    table.insert(paths, package .. ".models." .. model)
+  end
+  return paths
+end
+
+-- pyright doesn't look inside strings, unlike Pylance. It does follow the same path in an import, so
+-- this opens a file with only that import in pyright, asks there, and closes it. The file never
+-- exists on disk, but its folder decides which modules pyright finds.
+local function import_path_definitions(client, path, on_items)
+  local module, name = path:match("^(.*)%.([^.]+)$")
+  local text = module and ("from %s import %s"):format(module, name) or "import " .. path
+  local document = { uri = vim.uri_from_fname(vim.fs.joinpath(client.root_dir, "__gd_import_path__.py")) }
+
+  client:notify("textDocument/didOpen", {
+    textDocument = { uri = document.uri, languageId = "python", version = 0, text = text },
+  })
+  client:request("textDocument/definition", {
+    textDocument = document,
+    position = { line = 0, character = #text - 1 },
+  }, function(_, result)
+    client:notify("textDocument/didClose", { textDocument = document })
+    on_items(vim.lsp.util.locations_to_items(result or {}, client.offset_encoding))
+  end)
 end
 
 -- pyright returns every overload and conditional definition of a symbol, and nvim opens the
@@ -256,30 +367,61 @@ local function goto_python_definition()
     return
   end
 
-  vim.lsp.buf.definition({
-    on_list = function(list)
-      local target = list.items[#list.items]
-      for _, item in ipairs(list.items) do
-        local on_definition = item.lnum == from[2]
-          and item.col <= from[3]
-          and from[3] < item.end_col
-          and vim.fn.bufnr(item.filename) == from[1]
-        if on_definition then
-          vim.lsp.buf.references({ includeDeclaration = false }, {
-            on_list = function(callsites)
-              jump_or_pick("Callsites", callsites)
-            end,
-          })
-          return
-        end
-
-        if not vim.endswith(item.filename, ".pyi") then
-          target = item
-        end
+  local function jump_to_source(title, items)
+    local target = items[#items]
+    for _, item in ipairs(items) do
+      if not vim.endswith(item.filename, ".pyi") then
+        target = item
       end
-      jump(list.title, target)
-    end,
-  })
+    end
+    jump(title, target)
+  end
+
+  local function goto_name()
+    vim.lsp.buf.definition({
+      on_list = function(list)
+        for _, item in ipairs(list.items) do
+          local on_definition = item.lnum == from[2]
+            and item.col <= from[3]
+            and from[3] < item.end_col
+            and vim.fn.bufnr(item.filename) == from[1]
+          if on_definition then
+            vim.lsp.buf.references({ includeDeclaration = false }, {
+              on_list = function(callsites)
+                jump_or_pick("Callsites", callsites)
+              end,
+            })
+            return
+          end
+        end
+        jump_to_source(list.title, list.items)
+      end,
+    })
+  end
+
+  local pyright = vim.lsp.get_clients({ bufnr = 0, name = "pyright" })[1]
+  local text, column = path_string_under_cursor()
+  local file = text and file_in_string(text, pyright and pyright.root_dir)
+  if file then
+    jump(text, { filename = file, lnum = 1, col = 1 })
+    return
+  end
+
+  local paths = text and pyright and pyright.root_dir and import_paths_in_string(text, column, pyright.root_dir) or {}
+  local function goto_first(index)
+    if not paths[index] then
+      goto_name()
+      return
+    end
+    import_path_definitions(pyright, paths[index], function(items)
+      if #items > 0 then
+        jump_to_source(paths[index], items)
+      else
+        goto_first(index + 1)
+      end
+    end)
+  end
+  goto_first(1)
 end
 
 -- Has to be registered after defaults(), whose own LspAttach autocmd maps gd first.
