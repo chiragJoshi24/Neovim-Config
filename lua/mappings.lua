@@ -23,4 +23,15 @@ map("n", ";", ":", { desc = "CMD enter command mode" })
 -- Ghostty sends Alt+b for Cmd+b.
 vim.keymap.del("n", "<C-n>")
 map("n", "<A-b>", "<cmd>NvimTreeToggle<CR>", { desc = "nvimtree toggle window" })
+
+-- Ghostty sends Alt+h for Cmd+j. NvChad's own mapping splits only the current window, so from the file
+-- tree the terminal would be as narrow as the tree.
+map({ "n", "t" }, "<A-h>", function()
+  -- Closing a full-width split focuses the first window, not the one it was opened from.
+  if vim.bo.filetype == "NvTerm_bosp" then
+    vim.cmd.wincmd "p"
+  end
+  require("nvchad.term").toggle { pos = "bo sp", id = "htoggleTerm" }
+end, { desc = "terminal toggle along the bottom" })
+
 map("n", "<leader>fr", "<cmd>Telescope resume initial_mode=normal<CR>", { desc = "telescope resume last search" })

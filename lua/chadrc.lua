@@ -70,4 +70,8 @@ M.ui = {
 	},
 }
 
+-- lua/autocmds.lua does this instead. NvChad's version runs before the terminal is in its new
+-- window, which still shows the previous buffer, and fails if that is read-only like the file tree.
+M.term = { startinsert = false }
+
 return M

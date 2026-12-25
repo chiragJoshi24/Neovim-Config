@@ -11,3 +11,14 @@ vim.treesitter.query.add_directive("match-range!", function(match, _, bufnr, dir
   metadata[capture] = metadata[capture] or {}
   metadata[capture].range = first and { row, col + first - 1, row, col + last } or { row, col, row, col }
 end, { force = true })
+
+-- TermOpen covers the first time, BufWinEnter showing a hidden terminal again. BufWinEnter alone misses
+-- a new floating terminal, whose window opens before NvChad has set the filetype.
+vim.api.nvim_create_autocmd({ "TermOpen", "BufWinEnter" }, {
+  desc = "Start typing as soon as an NvChad terminal is shown",
+  callback = function(args)
+    if vim.startswith(vim.bo[args.buf].filetype, "NvTerm_") then
+      vim.cmd "startinsert"
+    end
+  end,
+})

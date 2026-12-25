@@ -79,6 +79,7 @@ The leader key is `Space`. `jk`, `;`, `Cmd+B` and `<leader>fr` are mine; the res
 | `<leader>fm` | Normal, Visual | Format |
 | `za` | Normal | Open / close the fold under the cursor (`zM` / `zR` for all). Files open unfolded |
 | `<leader>/` | Normal, Visual | Toggle comment |
+| `<A-h>` (`Cmd+J`) | Normal, Terminal | Toggle terminal along the bottom |
 | `<A-i>` | Normal, Terminal | Toggle floating terminal |
 | `<leader>th` | Normal | Pick a theme |
 
