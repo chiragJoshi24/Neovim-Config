@@ -77,6 +77,9 @@ M.base46 = {
 		-- The slanted edges of the green block around the line number.
 		St_line_start = { fg = "lightbg", bg = "green" },
 		St_line_end = { fg = "green" },
+		-- The rounded ends in the tab bar: of the active tab and the theme button, and of the red button.
+		TbRoundEdge = { fg = "one_bg3" },
+		TbRoundEdgeRed = { fg = "red" },
 	}, require "configs.python_colors"),
 }
 
@@ -122,6 +125,18 @@ M.ui = {
 		-- Without the default "treeOffset", a gap that lines the buffer list up with a file tree on the
 		-- left. The tree is on the right here.
 		order = { "buffers", "tabs", "btns" },
+		-- Two more than the default, for the rounded ends that init.lua adds.
+		bufwidth = 23,
+		modules = {
+			-- NvChad's two buttons with rounded ends.
+			btns = function()
+				local utils = require "nvchad.tabufline.utils"
+				return utils.txt("", "RoundEdge")
+					.. utils.btn(vim.g.toggle_theme_icon, "ThemeToggleBtn", "Toggle_theme")
+					.. utils.btn(" 󰅖 ", "CloseAllBufsBtn", "CloseAllBufs")
+					.. utils.txt("", "RoundEdgeRed")
+			end,
+		},
 	},
 }
 
