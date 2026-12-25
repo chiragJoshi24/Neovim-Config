@@ -99,7 +99,13 @@
   (#any-of? @variable.parameter "DoesNotExist" "MultipleObjectsReturned")
   (#set! priority 130))
 
-; It also sends every decorator as "decorator", but Pylance colors the ones that are classes as
+; Django settings, which no server can resolve but our gd can (see lua/configs/lspconfig.lua).
+((attribute object: (identifier) @_object attribute: (identifier) @constant)
+  (#eq? @_object "settings")
+  (#lua-match? @constant "^[A-Z][A-Z0-9_]*$")
+  (#set! priority 130))
+
+; The server also sends every decorator as "decorator", but Pylance colors the ones that are classes as
 ; classes.
 (decorator "@" @function)
 (decorator (attribute "." @function))

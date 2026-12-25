@@ -93,7 +93,9 @@ Three language servers split the work, so that slow jobs never hold up the ones 
 
 - **pyright** does completion, go to definition, hover, rename and references.
 - **basedpyright**, a pyright fork, only does the type-based colors. In very long files, new names can take a few seconds to get theirs.
-- **ty** does diagnostics (undefined names, failed imports and syntax errors) and auto-imports from the whole virtual environment. Accept one in the completion menu to add the import, or press `gra` on an undefined name.
+- **ty** does diagnostics (undefined names, failed imports and syntax errors) and auto-imports from the whole virtual environment. Accept one in the completion menu to add the import, or press `gra` on an undefined name. It also colors a file as it opens, until basedpyright's colors are ready.
+
+`gd` on a Django setting (`settings.NAME`) goes to where your project assigns it, or lists the places when there are several, such as one per environment. It searches the package that `DJANGO_SETTINGS_MODULE` names, in the environment or in `manage.py`, so it also works with django-split-settings. These names are colored as constants.
 
 As in VS Code, a name in color is one `gd` can follow, and a plain white one isn't. Keyword arguments are the exception: they are always colored.
 
