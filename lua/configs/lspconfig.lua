@@ -132,6 +132,8 @@ local function goto_python_definition()
     vim.fn.setqflist({}, " ", { title = list.title, items = list.items })
     require("telescope.builtin").quickfix({
       prompt_title = "Callsites",
+      -- There is nothing to type here, so one Enter is enough to open a callsite.
+      initial_mode = "normal",
       push_tagstack_on_edit = true,
       attach_mappings = function()
         require("telescope.actions").select_default:enhance({

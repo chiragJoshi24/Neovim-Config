@@ -56,15 +56,16 @@ The second command makes models with their own manager (`objects = SomeManager()
 
 ## Keymaps
 
-The leader key is `Space`. The first two are mine; the rest are the NvChad defaults I'd point a new user to. `<leader>ch` opens the full cheatsheet.
+The leader key is `Space`. `jk`, `;`, `Cmd+B` and `<leader>fr` are mine; the rest are the NvChad defaults I'd point a new user to. `<leader>ch` opens the full cheatsheet.
 
 | Key | Mode | Action |
 | --- | --- | --- |
 | `jk` | Insert | Leave insert mode |
 | `;` | Normal | Open the command line |
-| `<C-n>` / `<leader>e` | Normal | Toggle / focus the file tree |
+| `Cmd+B` / `<leader>e` | Normal | Toggle / focus the file tree. `Cmd+B` needs `keybind = cmd+b=text:\x1bb` in Ghostty; elsewhere it is `<A-b>` |
 | `<leader>ff` | Normal | Find files |
 | `<leader>fw` | Normal | Live grep |
+| `<leader>fr` | Normal | Resume the last search |
 | `<leader>fb` | Normal | Find open buffers |
 | `<Tab>` / `<S-Tab>` | Normal | Next / previous buffer |
 | `<leader>x` | Normal | Close buffer |
@@ -76,9 +77,12 @@ The leader key is `Space`. The first two are mine; the rest are the NvChad defau
 | `gra` | Normal, Visual | Code actions, such as adding an import |
 | `<leader>ds` | Normal | List diagnostics |
 | `<leader>fm` | Normal, Visual | Format |
+| `za` | Normal | Open / close the fold under the cursor (`zM` / `zR` for all). Files open unfolded |
 | `<leader>/` | Normal, Visual | Toggle comment |
 | `<A-i>` | Normal, Terminal | Toggle floating terminal |
 | `<leader>th` | Normal | Pick a theme |
+
+In Telescope, the first `Enter` ends typing, so `j` and `k` move through the results, and the second opens one.
 
 Formatting is manual; there is no format on save.
 

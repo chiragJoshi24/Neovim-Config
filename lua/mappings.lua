@@ -20,3 +20,7 @@ map("i", "k", function()
 end, { expr = true })
 
 map("n", ";", ":", { desc = "CMD enter command mode" })
+-- Ghostty sends Alt+b for Cmd+b.
+vim.keymap.del("n", "<C-n>")
+map("n", "<A-b>", "<cmd>NvimTreeToggle<CR>", { desc = "nvimtree toggle window" })
+map("n", "<leader>fr", "<cmd>Telescope resume initial_mode=normal<CR>", { desc = "telescope resume last search" })

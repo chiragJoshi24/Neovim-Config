@@ -52,6 +52,11 @@ return {
     opts = {
       defaults = {
         path_display = { "truncate" },
+        mappings = {
+          -- As in VScope, my VS Code picker: the first Enter ends typing, so j and k move through the
+          -- results, and the second opens one.
+          i = { ["<CR>"] = function() vim.cmd.stopinsert() end },
+        },
       },
       extensions = {
         fzf = {
