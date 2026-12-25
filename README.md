@@ -56,7 +56,7 @@ The second command makes models with their own manager (`objects = SomeManager()
 
 ## Keymaps
 
-The leader key is `Space`. `jk`, `;`, `Cmd+B` and `<leader>fr` are mine; the rest are the NvChad defaults I'd point a new user to. `<leader>ch` opens the full cheatsheet.
+The leader key is `Space`. `jk`, `;`, `Cmd+B`, `Cmd+J`, the live grep options, `<leader>fr`, `<leader>gd`, `<leader>gq`, `]c` and `[c` are mine; the rest are the NvChad defaults I'd point a new user to. `<leader>ch` opens the full cheatsheet.
 
 | Key | Mode | Action |
 | --- | --- | --- |
@@ -65,11 +65,18 @@ The leader key is `Space`. `jk`, `;`, `Cmd+B` and `<leader>fr` are mine; the res
 | `Cmd+B` / `<leader>e` | Normal | Toggle / focus the file tree. `Cmd+B` needs `keybind = cmd+b=text:\x1bb` in Ghostty; elsewhere it is `<A-b>` |
 | `<leader>ff` | Normal | Find files |
 | `<leader>fw` | Normal | Live grep |
+| `Ctrl+R` / `Ctrl+C` / `Ctrl+W` | In live grep | Regex / match case / whole word |
+| `Ctrl+I` / `Ctrl+E` | In live grep | Files to include / exclude, comma-separated: `src, *.py`. `./src` is only the one in the project's own folder |
 | `<leader>fr` | Normal | Resume the last search |
 | `<leader>fb` | Normal | Find open buffers |
 | `<Tab>` / `<S-Tab>` | Normal | Next / previous buffer |
 | `<leader>x` | Normal | Close buffer |
 | `<leader>gt` | Normal | Git status |
+| `<leader>gd` / `<leader>gq` | Normal | Open / close the Git view: conflicts, changes and staged files on the right, the diff inline. `s` stages or unstages, `g?` lists its keys |
+| `]c` / `[c` | Normal | Next / previous uncommitted change |
+| `]x` / `[x` | Normal, in the Git view | Next / previous conflict, across all files |
+| `<leader>co` / `<leader>ct` / `<leader>cb` | Normal, in the Git view | Accept the current / incoming / both sides of the conflict under the cursor |
+| `<leader>cO` / `<leader>cT` / `<leader>cB` | Normal, in the Git view | The same for every conflict in the file |
 | `gd` | Normal | Go to definition; in Python, list the callsites when already on it |
 | `<leader>ra` | Normal | Rename symbol |
 | `K` | Normal | Show documentation |
@@ -119,7 +126,7 @@ lua/
     ├── lazy.lua          lazy.nvim settings
     ├── lspconfig.lua     Language servers, diagnostics, Python gd
     └── conform.lua       Formatters
-queries/python/           Python highlight query that follows VS Code's grammar
+queries/python/           Python colors that follow VS Code's grammar, and folds
 ```
 
 ## Updating

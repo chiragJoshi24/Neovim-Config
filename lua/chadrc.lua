@@ -65,10 +65,46 @@ M.base46 = {
 		TbBufOnClose = { bg = "one_bg3" },
 		TbBufOnModified = { bg = "one_bg3" },
 	},
-	hl_add = require "configs.python_colors",
+	hl_add = vim.tbl_extend("error", {
+		-- The folders in the bottom bar, dimmer than the file's name.
+		St_file_folder = { fg = "grey_fg2", bg = "lightbg" },
+	}, require "configs.python_colors"),
 }
 
+-- The project, the file's path in it and the line as one piece: "astroweb/users/apis.py:120". NvChad
+-- shows them as three, at both ends of the bar.
+local function location()
+	local utils = require "nvchad.stl.utils"
+	local buf = utils.stbufnr()
+	local folder = vim.fs.basename(vim.uv.cwd())
+	local icon, name, line = "󰉋", "", ""
+
+	-- The file tree, terminals and the like have no path worth showing.
+	if vim.bo[buf].buftype == "" then
+		icon = utils.file()[1]
+		line = "%#St_pos_text#:%l"
+		local path = vim.api.nvim_buf_get_name(buf)
+		local in_project = vim.fs.relpath(vim.uv.cwd(), path)
+		name = path == "" and "untitled" or vim.fs.basename(path)
+		if path ~= "" then
+			folder = in_project and vim.fs.joinpath(folder, vim.fs.dirname(in_project))
+				or vim.fn.fnamemodify(path, ":~:h")
+			folder = folder:gsub("/%.$", "")
+		end
+		folder = vim.o.columns > 100 and folder .. "/" or ""
+	end
+
+	-- A % in a name would be read as an instruction.
+	folder, name = folder:gsub("%%", "%%%%"), name:gsub("%%", "%%%%")
+	return "%#St_file# " .. icon .. " %#St_file_folder#" .. folder .. "%#St_file#" .. name .. line
+		.. "%#St_file# %#St_file_sep#" .. utils.separators.default.right
+end
+
 M.ui = {
+	statusline = {
+		order = { "mode", "location", "git", "%=", "lsp_msg", "%=", "diagnostics", "lsp" },
+		modules = { location = location },
+	},
 	tabufline = {
 		-- Without the default "treeOffset", a gap that lines the buffer list up with a file tree on the
 		-- left. The tree is on the right here.
