@@ -51,8 +51,14 @@ M.base46 = {
 		-- transparency also removes the highlight of the selected row.
 		NvimTreeCursorLine = { bg = "one_bg" },
 
+		-- The lines between windows. By default they nearly vanish into the background, and the file
+		-- tree's is a different shade from the rest.
+		WinSeparator = { fg = "grey" },
+		NvimTreeWinSeparator = { fg = "grey" },
+
 		-- VS Code's selection color. The theme's own is barely lighter than the background.
 		Visual = { bg = "#264f78" },
+		TelescopeSelection = { bg = "#264f78" },
 
 		-- transparency leaves the active buffer with nothing but a slightly brighter name.
 		TbBufOn = { fg = "white", bg = "one_bg3", bold = true },
